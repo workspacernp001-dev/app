@@ -1,0 +1,650 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Private user workspace settings and risk limits.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "defaultInstrument": {
+          "type": "string",
+          "enum": ["NIFTY", "BANKNIFTY"]
+        },
+        "defaultTimeframe": {
+          "type": "string",
+          "enum": ["1m", "3m", "5m", "15m", "30m", "1h", "1d"]
+        },
+        "maxDailyPaperLoss": {
+          "type": "number"
+        },
+        "maxOpenLots": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "theme",
+        "defaultInstrument",
+        "defaultTimeframe",
+        "maxDailyPaperLoss",
+        "maxOpenLots",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaperTrade": {
+      "title": "PaperTrade",
+      "description": "Simulated paper trade record for manual research tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["manual", "auto"]
+        },
+        "instrument": {
+          "type": "string",
+          "enum": ["NIFTY", "BANKNIFTY"]
+        },
+        "contractSymbol": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "segment": {
+          "type": "string",
+          "enum": ["INDEX", "FUTURES", "OPTION"]
+        },
+        "optionType": {
+          "type": "string",
+          "enum": ["CE", "PE", "NONE"]
+        },
+        "strike": {
+          "type": "number"
+        },
+        "expiry": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "side": {
+          "type": "string",
+          "enum": ["BUY", "SELL"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "lotSize": {
+          "type": "number"
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "exitPrice": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "targetPrice": {
+          "type": "number"
+        },
+        "partialExitsCount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "PARTIAL", "CLOSED"]
+        },
+        "grossPnl": {
+          "type": "number"
+        },
+        "transactionCosts": {
+          "type": "number"
+        },
+        "netPnl": {
+          "type": "number"
+        },
+        "strategyTag": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "strategyId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "aiCouncilRecommendation": {
+          "type": ["string", "null"],
+          "maxLength": 300
+        },
+        "dataSource": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "exchangeTimestamp": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "signalGeneratedAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "recommendationAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "validationAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "entryExecutedAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "exitExecutedAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "holdingDurationSec": {
+          "type": ["number", "null"]
+        },
+        "exitReason": {
+          "type": ["string", "null"],
+          "maxLength": 200
+        },
+        "slippageApplied": {
+          "type": ["number", "null"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isDemoData": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "mode",
+        "instrument",
+        "contractSymbol",
+        "segment",
+        "optionType",
+        "strike",
+        "expiry",
+        "side",
+        "quantity",
+        "lotSize",
+        "entryPrice",
+        "exitPrice",
+        "stopLoss",
+        "targetPrice",
+        "partialExitsCount",
+        "status",
+        "grossPnl",
+        "transactionCosts",
+        "netPnl",
+        "strategyTag",
+        "notes",
+        "isDemoData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DecisionLog": {
+      "title": "DecisionLog",
+      "description": "Permanent signal, AI Council, and post-trade mistake analysis record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "instrument": {
+          "type": "string",
+          "enum": ["NIFTY", "BANKNIFTY"]
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["1m", "3m", "5m", "15m", "30m", "1h", "1d"]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "WAIT / NO TRADE",
+            "BULLISH RESEARCH BIAS",
+            "BEARISH RESEARCH BIAS",
+            "NEUTRAL / RANGE"
+          ]
+        },
+        "directionalScore": {
+          "type": "number"
+        },
+        "strategyQualityScore": {
+          "type": "number"
+        },
+        "executionQualityScore": {
+          "type": "number"
+        },
+        "wasTraded": {
+          "type": "boolean"
+        },
+        "linkedTradeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "outcomeStatus": {
+          "type": "string",
+          "enum": [
+            "PENDING_REVIEW",
+            "REASONABLE_WIN",
+            "REASONABLE_LOSS",
+            "BAD_DECISION",
+            "MISSED_OPPORTUNITY"
+          ]
+        },
+        "dataQualityFlag": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reasoningSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "lessonsNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "strategyVersion": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "instrument",
+        "timeframe",
+        "verdict",
+        "directionalScore",
+        "strategyQualityScore",
+        "executionQualityScore",
+        "wasTraded",
+        "linkedTradeId",
+        "outcomeStatus",
+        "dataQualityFlag",
+        "reasoningSummary",
+        "lessonsNote",
+        "strategyVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditRun": {
+      "title": "AuditRun",
+      "description": "Independent deterministic audit verification run log.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "softwareVersion": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "strategyVersion": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "passedCount": {
+          "type": "number"
+        },
+        "failedCount": {
+          "type": "number"
+        },
+        "criticalBlocked": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "softwareVersion",
+        "strategyVersion",
+        "passedCount",
+        "failedCount",
+        "criticalBlocked",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "HistoricalSnapshot": {
+      "title": "HistoricalSnapshot",
+      "description": "Metadata for archived market and analytical dataset snapshots.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "datasetName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "instrument": {
+          "type": "string",
+          "enum": ["NIFTY", "BANKNIFTY"]
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["1m", "3m", "5m", "15m", "30m", "1h", "1d"]
+        },
+        "dataOrigin": {
+          "type": "string",
+          "enum": ["DEMO", "USER_IMPORT"]
+        },
+        "recordCount": {
+          "type": "number"
+        },
+        "schemaVersion": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "datasetName",
+        "instrument",
+        "timeframe",
+        "dataOrigin",
+        "recordCount",
+        "schemaVersion",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Persistent user notification record for trade, safety gate, data feed, audit, and system alerts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "category": {
+          "type": "string",
+          "enum": ["TRADE", "SAFETY_GATE", "DATA_FEED", "AUDIT", "SYSTEM", "STRATEGY"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["INFO", "WARNING", "CRITICAL", "SUCCESS"]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "dedupeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "message",
+        "category",
+        "severity",
+        "read",
+        "dedupeKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StrategyCapitalAccount": {
+      "title": "StrategyCapitalAccount",
+      "description": "Isolated ₹1,00,000 paper-trading capital ledger per Primary Auto-Trade Strategy.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "strategyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "strategyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "initialCapital": { "type": "number" },
+        "availableBalance": { "type": "number" },
+        "committedCapital": { "type": "number" },
+        "realizedPnl": { "type": "number" },
+        "unrealizedPnl": { "type": "number" },
+        "equity": { "type": "number" },
+        "peakEquity": { "type": "number" },
+        "maxDrawdown": { "type": "number" },
+        "maxDrawdownPct": { "type": "number" },
+        "exposurePct": { "type": "number" },
+        "openLots": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "wins": { "type": "number" },
+        "isBankrupt": { "type": "boolean" },
+        "bankruptAt": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "bankruptcyThreshold": { "type": "number" },
+        "initializedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "strategyId",
+        "strategyName",
+        "initialCapital",
+        "availableBalance",
+        "committedCapital",
+        "realizedPnl",
+        "unrealizedPnl",
+        "equity",
+        "peakEquity",
+        "maxDrawdown",
+        "maxDrawdownPct",
+        "exposurePct",
+        "openLots",
+        "totalTrades",
+        "wins",
+        "isBankrupt",
+        "bankruptAt",
+        "bankruptcyThreshold",
+        "initializedAt",
+        "updatedAt"
+      ]
+    },
+    "AutoTradeSystemConfig": {
+      "title": "AutoTradeSystemConfig",
+      "description": "Persistent Auto-Trade authority mode, instrument scope, and initialization sentinel.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorityMode": {
+          "type": "string",
+          "enum": ["INDEPENDENT_STRATEGY", "AI_COUNCIL"]
+        },
+        "selectedStrategyId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "instrumentScope": {
+          "type": "string",
+          "enum": ["NIFTY", "BANKNIFTY", "BOTH"]
+        },
+        "lotsPerTrade": { "type": "number" },
+        "maxConcurrentLotsPerStrategy": { "type": "number" },
+        "autoStartEnabled": { "type": "boolean" },
+        "capitalInitializedOnce": { "type": "boolean" },
+        "initializedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "authorityMode",
+        "selectedStrategyId",
+        "instrumentScope",
+        "lotsPerTrade",
+        "maxConcurrentLotsPerStrategy",
+        "autoStartEnabled",
+        "capitalInitializedOnce",
+        "initializedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspace"
+      },
+      "description": "Private user workspace configuration and risk preferences."
+    },
+    "/users/{userId}/paperTrades/{tradeId}": {
+      "schema": {
+        "$ref": "#/entities/PaperTrade"
+      },
+      "description": "User manual and auto paper trade ledger records."
+    },
+    "/users/{userId}/strategyAccounts/{strategyId}": {
+      "schema": {
+        "$ref": "#/entities/StrategyCapitalAccount"
+      },
+      "description": "Persistent ₹1,00,000 isolated capital ledger per strategy."
+    },
+    "/users/{userId}/autoTradeConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/AutoTradeSystemConfig"
+      },
+      "description": "Persistent Auto-Trade authority mode and execution settings."
+    },
+    "/users/{userId}/decisionLogs/{decisionId}": {
+      "schema": {
+        "$ref": "#/entities/DecisionLog"
+      },
+      "description": "Decision journal and learning analysis records."
+    },
+    "/users/{userId}/auditRuns/{auditId}": {
+      "schema": {
+        "$ref": "#/entities/AuditRun"
+      },
+      "description": "Deterministic audit execution records."
+    },
+    "/users/{userId}/historicalSnapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/HistoricalSnapshot"
+      },
+      "description": "Saved historical dataset metadata."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/Notification"
+      },
+      "description": "Persistent dashboard notifications across sessions and devices."
+    }
+  }
+}

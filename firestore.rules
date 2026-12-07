@@ -1,0 +1,428 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'theme', 'defaultInstrument',
+          'defaultTimeframe', 'maxDailyPaperLoss', 'maxOpenLots', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'theme', 'defaultInstrument',
+          'defaultTimeframe', 'maxDailyPaperLoss', 'maxOpenLots', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.theme in ['light', 'dark']
+        && data.defaultInstrument in ['NIFTY', 'BANKNIFTY']
+        && data.defaultTimeframe in ['1m', '3m', '5m', '15m', '30m', '1h', '1d']
+        && data.maxDailyPaperLoss is number && data.maxDailyPaperLoss >= 1000 && data.maxDailyPaperLoss <= 10000000
+        && data.maxOpenLots is number && data.maxOpenLots >= 1 && data.maxOpenLots <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaperTrade(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'mode', 'instrument', 'contractSymbol', 'segment', 'optionType',
+          'strike', 'expiry', 'side', 'quantity', 'lotSize', 'entryPrice', 'exitPrice',
+          'stopLoss', 'targetPrice', 'partialExitsCount', 'status', 'grossPnl',
+          'transactionCosts', 'netPnl', 'strategyTag', 'notes', 'isDemoData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'mode', 'instrument', 'contractSymbol', 'segment', 'optionType',
+          'strike', 'expiry', 'side', 'quantity', 'lotSize', 'entryPrice', 'exitPrice',
+          'stopLoss', 'targetPrice', 'partialExitsCount', 'status', 'grossPnl',
+          'transactionCosts', 'netPnl', 'strategyTag', 'strategyId', 'aiCouncilRecommendation',
+          'dataSource', 'exchangeTimestamp', 'signalGeneratedAt', 'recommendationAt',
+          'validationAt', 'entryExecutedAt', 'exitExecutedAt', 'holdingDurationSec',
+          'exitReason', 'slippageApplied', 'notes', 'isDemoData', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.mode in ['manual', 'auto']
+        && data.instrument in ['NIFTY', 'BANKNIFTY']
+        && data.contractSymbol is string && data.contractSymbol.size() >= 2 && data.contractSymbol.size() <= 64
+        && data.segment in ['INDEX', 'FUTURES', 'OPTION']
+        && data.optionType in ['CE', 'PE', 'NONE']
+        && data.strike is number && data.strike >= 0 && data.strike <= 500000
+        && data.expiry is string && data.expiry.size() >= 2 && data.expiry.size() <= 32
+        && data.side in ['BUY', 'SELL']
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 100000
+        && data.lotSize is number && data.lotSize >= 1 && data.lotSize <= 1000
+        && data.entryPrice is number && data.entryPrice >= 0 && data.entryPrice <= 500000
+        && data.exitPrice is number && data.exitPrice >= 0 && data.exitPrice <= 500000
+        && data.stopLoss is number && data.stopLoss >= 0 && data.stopLoss <= 500000
+        && data.targetPrice is number && data.targetPrice >= 0 && data.targetPrice <= 500000
+        && data.partialExitsCount is number && data.partialExitsCount >= 0 && data.partialExitsCount <= 100
+        && data.status in ['OPEN', 'PARTIAL', 'CLOSED']
+        && data.grossPnl is number
+        && data.transactionCosts is number && data.transactionCosts >= 0
+        && data.netPnl is number
+        && data.strategyTag is string && data.strategyTag.size() <= 80
+        && (!('strategyId' in data) || (data.strategyId is string && data.strategyId.size() <= 64))
+        && (!('aiCouncilRecommendation' in data) || data.aiCouncilRecommendation == null || (data.aiCouncilRecommendation is string && data.aiCouncilRecommendation.size() <= 300))
+        && (!('dataSource' in data) || (data.dataSource is string && data.dataSource.size() <= 120))
+        && (!('exchangeTimestamp' in data) || data.exchangeTimestamp == null || (data.exchangeTimestamp is string && data.exchangeTimestamp.size() <= 64))
+        && (!('signalGeneratedAt' in data) || data.signalGeneratedAt == null || (data.signalGeneratedAt is string && data.signalGeneratedAt.size() <= 64))
+        && (!('recommendationAt' in data) || data.recommendationAt == null || (data.recommendationAt is string && data.recommendationAt.size() <= 64))
+        && (!('validationAt' in data) || data.validationAt == null || (data.validationAt is string && data.validationAt.size() <= 64))
+        && (!('entryExecutedAt' in data) || data.entryExecutedAt == null || (data.entryExecutedAt is string && data.entryExecutedAt.size() <= 64))
+        && (!('exitExecutedAt' in data) || data.exitExecutedAt == null || (data.exitExecutedAt is string && data.exitExecutedAt.size() <= 64))
+        && (!('holdingDurationSec' in data) || data.holdingDurationSec == null || (data.holdingDurationSec is number && data.holdingDurationSec >= 0 && data.holdingDurationSec <= 100000000))
+        && (!('exitReason' in data) || data.exitReason == null || (data.exitReason is string && data.exitReason.size() <= 200))
+        && (!('slippageApplied' in data) || data.slippageApplied == null || (data.slippageApplied is number && data.slippageApplied >= 0 && data.slippageApplied <= 100000))
+        && data.notes is string && data.notes.size() <= 1000
+        && data.isDemoData is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStrategyAccount(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'strategyId', 'strategyName', 'initialCapital', 'availableBalance',
+          'committedCapital', 'realizedPnl', 'unrealizedPnl', 'equity', 'peakEquity',
+          'maxDrawdown', 'maxDrawdownPct', 'exposurePct', 'openLots', 'totalTrades',
+          'wins', 'isBankrupt', 'bankruptAt', 'bankruptcyThreshold', 'initializedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'strategyId', 'strategyName', 'initialCapital', 'availableBalance',
+          'committedCapital', 'realizedPnl', 'unrealizedPnl', 'equity', 'peakEquity',
+          'maxDrawdown', 'maxDrawdownPct', 'exposurePct', 'openLots', 'totalTrades',
+          'wins', 'isBankrupt', 'bankruptAt', 'bankruptcyThreshold', 'initializedAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.strategyId is string && isValidId(data.strategyId) && data.strategyId.size() <= 64
+        && data.strategyName is string && data.strategyName.size() >= 2 && data.strategyName.size() <= 120
+        && data.initialCapital is number && data.initialCapital == 100000
+        && data.availableBalance is number && data.availableBalance >= 0 && data.availableBalance <= 100000000
+        && data.committedCapital is number && data.committedCapital >= 0 && data.committedCapital <= 100000000
+        && data.realizedPnl is number && data.realizedPnl >= -100000000 && data.realizedPnl <= 100000000
+        && data.unrealizedPnl is number && data.unrealizedPnl >= -100000000 && data.unrealizedPnl <= 100000000
+        && data.equity is number && data.equity >= -100000000 && data.equity <= 100000000
+        && data.peakEquity is number && data.peakEquity >= 100000 && data.peakEquity <= 100000000
+        && data.maxDrawdown is number && data.maxDrawdown >= 0 && data.maxDrawdown <= 100000000
+        && data.maxDrawdownPct is number && data.maxDrawdownPct >= 0 && data.maxDrawdownPct <= 1000
+        && data.exposurePct is number && data.exposurePct >= 0 && data.exposurePct <= 1000
+        && data.openLots is number && data.openLots >= 0 && data.openLots <= 500
+        && data.totalTrades is number && data.totalTrades >= 0 && data.totalTrades <= 1000000
+        && data.wins is number && data.wins >= 0 && data.wins <= data.totalTrades
+        && data.isBankrupt is bool
+        && (data.bankruptAt == null || (data.bankruptAt is string && data.bankruptAt.size() <= 64))
+        && data.bankruptcyThreshold is number && data.bankruptcyThreshold >= 0 && data.bankruptcyThreshold <= 100000
+        && data.initializedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAutoTradeConfig(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'authorityMode', 'selectedStrategyId', 'instrumentScope',
+          'lotsPerTrade', 'maxConcurrentLotsPerStrategy', 'autoStartEnabled',
+          'capitalInitializedOnce', 'initializedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'authorityMode', 'selectedStrategyId', 'instrumentScope',
+          'lotsPerTrade', 'maxConcurrentLotsPerStrategy', 'autoStartEnabled',
+          'capitalInitializedOnce', 'initializedAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.authorityMode in ['INDEPENDENT_STRATEGY', 'AI_COUNCIL']
+        && data.selectedStrategyId is string && data.selectedStrategyId.size() >= 1 && data.selectedStrategyId.size() <= 64
+        && data.instrumentScope in ['NIFTY', 'BANKNIFTY', 'BOTH']
+        && data.lotsPerTrade is number && data.lotsPerTrade >= 1 && data.lotsPerTrade <= 20
+        && data.maxConcurrentLotsPerStrategy is number && data.maxConcurrentLotsPerStrategy >= 1 && data.maxConcurrentLotsPerStrategy <= 50
+        && data.autoStartEnabled is bool
+        && data.capitalInitializedOnce is bool
+        && data.initializedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDecisionLog(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'instrument', 'timeframe', 'verdict', 'directionalScore',
+          'strategyQualityScore', 'executionQualityScore', 'wasTraded', 'linkedTradeId',
+          'outcomeStatus', 'dataQualityFlag', 'reasoningSummary', 'lessonsNote',
+          'strategyVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'instrument', 'timeframe', 'verdict', 'directionalScore',
+          'strategyQualityScore', 'executionQualityScore', 'wasTraded', 'linkedTradeId',
+          'outcomeStatus', 'dataQualityFlag', 'reasoningSummary', 'lessonsNote',
+          'strategyVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.instrument in ['NIFTY', 'BANKNIFTY']
+        && data.timeframe in ['1m', '3m', '5m', '15m', '30m', '1h', '1d']
+        && data.verdict in ['WAIT / NO TRADE', 'BULLISH RESEARCH BIAS', 'BEARISH RESEARCH BIAS', 'NEUTRAL / RANGE']
+        && data.directionalScore is number && data.directionalScore >= -100 && data.directionalScore <= 100
+        && data.strategyQualityScore is number && data.strategyQualityScore >= 0 && data.strategyQualityScore <= 100
+        && data.executionQualityScore is number && data.executionQualityScore >= 0 && data.executionQualityScore <= 100
+        && data.wasTraded is bool
+        && data.linkedTradeId is string && data.linkedTradeId.size() <= 128
+        && data.outcomeStatus in ['PENDING_REVIEW', 'REASONABLE_WIN', 'REASONABLE_LOSS', 'BAD_DECISION', 'MISSED_OPPORTUNITY']
+        && data.dataQualityFlag is string && data.dataQualityFlag.size() >= 1 && data.dataQualityFlag.size() <= 64
+        && data.reasoningSummary is string && data.reasoningSummary.size() >= 1 && data.reasoningSummary.size() <= 2000
+        && data.lessonsNote is string && data.lessonsNote.size() <= 1000
+        && data.strategyVersion is string && data.strategyVersion.size() >= 1 && data.strategyVersion.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditRun(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'softwareVersion', 'strategyVersion', 'passedCount',
+          'failedCount', 'criticalBlocked', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'softwareVersion', 'strategyVersion', 'passedCount',
+          'failedCount', 'criticalBlocked', 'summary', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.softwareVersion is string && data.softwareVersion.size() >= 1 && data.softwareVersion.size() <= 32
+        && data.strategyVersion is string && data.strategyVersion.size() >= 1 && data.strategyVersion.size() <= 32
+        && data.passedCount is number && data.passedCount >= 0 && data.passedCount <= 500
+        && data.failedCount is number && data.failedCount >= 0 && data.failedCount <= 500
+        && data.criticalBlocked is bool
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidHistoricalSnapshot(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'datasetName', 'instrument', 'timeframe',
+          'dataOrigin', 'recordCount', 'schemaVersion', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'datasetName', 'instrument', 'timeframe',
+          'dataOrigin', 'recordCount', 'schemaVersion', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.datasetName is string && data.datasetName.size() >= 1 && data.datasetName.size() <= 120
+        && data.instrument in ['NIFTY', 'BANKNIFTY']
+        && data.timeframe in ['1m', '3m', '5m', '15m', '30m', '1h', '1d']
+        && data.dataOrigin in ['DEMO', 'USER_IMPORT']
+        && data.recordCount is number && data.recordCount >= 0 && data.recordCount <= 10000000
+        && data.schemaVersion is string && data.schemaVersion.size() >= 1 && data.schemaVersion.size() <= 32
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'message', 'category', 'severity',
+          'read', 'dedupeKey', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'message', 'category', 'severity',
+          'read', 'dedupeKey', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 600
+        && data.category in ['TRADE', 'SAFETY_GATE', 'DATA_FEED', 'AUDIT', 'SYSTEM', 'STRATEGY']
+        && data.severity in ['INFO', 'WARNING', 'CRITICAL', 'SUCCESS']
+        && data.read is bool
+        && data.dedupeKey is string && data.dedupeKey.size() >= 1 && data.dedupeKey.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserWorkspace(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'theme', 'defaultInstrument', 'defaultTimeframe',
+          'maxDailyPaperLoss', 'maxOpenLots', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /paperTrades/{tradeId} {
+        allow get: if isValidId(userId) && isValidId(tradeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(tradeId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidPaperTrade(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(tradeId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && existing().status != 'CLOSED'
+          && isValidPaperTrade(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'quantity', 'exitPrice', 'stopLoss', 'targetPrice', 'partialExitsCount',
+              'status', 'grossPnl', 'transactionCosts', 'netPnl', 'exitExecutedAt',
+              'holdingDurationSec', 'exitReason', 'notes', 'updatedAt'
+            ]))
+          );
+        allow delete: if isValidId(userId) && isValidId(tradeId)
+          && isVerifiedOwner(userId)
+          && existing().status != 'CLOSED';
+      }
+
+      match /strategyAccounts/{strategyId} {
+        allow get: if isValidId(userId) && isValidId(strategyId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(strategyId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidStrategyAccount(incoming(), userId)
+          && incoming().strategyId == strategyId
+          && incoming().initializedAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(strategyId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidStrategyAccount(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().strategyId == existing().strategyId
+          && incoming().initialCapital == existing().initialCapital
+          && incoming().initializedAt == existing().initializedAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'availableBalance', 'committedCapital', 'realizedPnl', 'unrealizedPnl',
+            'equity', 'peakEquity', 'maxDrawdown', 'maxDrawdownPct', 'exposurePct',
+            'openLots', 'totalTrades', 'wins', 'isBankrupt', 'bankruptAt', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /autoTradeConfig/{configId} {
+        allow get: if isValidId(userId) && isValidId(configId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(configId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidAutoTradeConfig(incoming(), userId)
+          && incoming().initializedAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(configId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidAutoTradeConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().initializedAt == existing().initializedAt
+          && (existing().capitalInitializedOnce == false || incoming().capitalInitializedOnce == true)
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'authorityMode', 'selectedStrategyId', 'instrumentScope', 'lotsPerTrade',
+            'maxConcurrentLotsPerStrategy', 'autoStartEnabled', 'capitalInitializedOnce', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /decisionLogs/{decisionId} {
+        allow get: if isValidId(userId) && isValidId(decisionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(decisionId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDecisionLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(decisionId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDecisionLog(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'wasTraded', 'linkedTradeId', 'outcomeStatus', 'lessonsNote', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(decisionId) && isVerifiedOwner(userId);
+      }
+
+      match /auditRuns/{auditId} {
+        allow get: if isValidId(userId) && isValidId(auditId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(auditId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidAuditRun(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /historicalSnapshots/{snapshotId} {
+        allow get: if isValidId(userId) && isValidId(snapshotId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(snapshotId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidHistoricalSnapshot(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(snapshotId) && isVerifiedOwner(userId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(notificationId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidNotification(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(notificationId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidNotification(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

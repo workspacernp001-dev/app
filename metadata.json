@@ -1,0 +1,6 @@
+{
+  "name": "IndiDerivatives Research Desk",
+  "description": "Indian index derivatives market intelligence, quantitative analytics, AI Council, paper trading, backtesting, and independent system audit workspace for NIFTY and BANK NIFTY.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
